@@ -20,12 +20,16 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Verify APK checksum
-        working-directory: dist
-        run: sha256sum -c SHA256SUMS
+      - name: Download release assets
+        run: |
+          mkdir -p dist
+          BASE="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/dist"
+          echo "Downloading from $BASE"
+          curl -fsSL --retry 6 --retry-delay 4 --retry-connrefused "$BASE/xunzhi-v1.0.0.apk" -o dist/xunzhi-v1.0.0.apk
+          curl -fsSL --retry 6 --retry-delay 4 --retry-connrefused "$BASE/SHA256SUMS" -o dist/SHA256SUMS
+          curl -fsSL --retry 6 --retry-delay 4 --retry-connrefused "$BASE/RELEASE_NOTES.md" -o /tmp/RELEASE_NOTES.md
+          cd dist
+          sha256sum -c SHA256SUMS
 
       - name: Create or update GitHub Release
         env:
@@ -38,7 +42,7 @@ jobs:
             gh release create "$TAG" \
               --verify-tag \
               --title "寻址 v1.0.0" \
-              --notes-file dist/RELEASE_NOTES.md
+              --notes-file /tmp/RELEASE_NOTES.md
           fi
           gh release upload "$TAG" \
             dist/xunzhi-v1.0.0.apk \
