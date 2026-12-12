@@ -1,0 +1,46 @@
+name: Release APK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "dist/**"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-apk
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify APK checksum
+        working-directory: dist
+        run: sha256sum -c SHA256SUMS
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=v1.0.0
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; uploading assets."
+          else
+            gh release create "$TAG" \
+              --verify-tag \
+              --title "寻址 v1.0.0" \
+              --notes-file dist/RELEASE_NOTES.md
+          fi
+          gh release upload "$TAG" \
+            dist/xunzhi-v1.0.0.apk \
+            dist/SHA256SUMS \
+            --clobber

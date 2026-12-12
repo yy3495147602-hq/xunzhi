@@ -22,3 +22,7 @@ __pycache__/
 *.apk
 *.idsig
 *.aab
+
+# signed release asset committed intentionally
+!dist/
+!dist/*.apk

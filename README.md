@@ -11,6 +11,14 @@
 
 ---
 
+## 下载
+
+- **GitHub Releases（推荐）**：https://github.com/yy3495147602-hq/xunzhi/releases/latest
+- **仓库内安装包**：dist/xunzhi-v1.0.0.apk
+- **SHA-256**：33c9e66cc8031a86c8ed6964b7892499830d49531eef463855b416ce1c3592b6
+
+安装包为本地自签名，安装时允许“未知来源”即可；如果 Play Protect 提示风险，选择“仍要安装”。
+
 ## 功能
 
 - **自适应输入**：自动识别域名、完整网址、IPv4、IPv6；网址会自动提取 hostname。
