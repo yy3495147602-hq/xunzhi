@@ -1,0 +1,24 @@
+# generated at build time
+/android/assets/www/
+/build/
+/sdk_download/
+
+# signing material
+*.keystore
+*.jks
+*.p12
+
+# local caches / editor files
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/
+local.properties
+__pycache__/
+*.pyc
+
+# build products
+*.apk
+*.idsig
+*.aab
