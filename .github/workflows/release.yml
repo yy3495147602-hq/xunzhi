@@ -1,5 +1,9 @@
 name: Release APK
 
+# This repository uses the Git SHA-256 object format. actions/checkout does not
+# support it reliably yet, so this workflow downloads the release files from raw
+# GitHub instead of checking out the repository.
+
 on:
   push:
     branches:
@@ -31,49 +35,22 @@ jobs:
           cd dist
           sha256sum -c SHA256SUMS
 
-      - name: Create or update GitHub Release
+      - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set +e
+          set -e
           TAG=v1.0.0
           REPO="$GITHUB_REPOSITORY"
-          PERMS=$(gh api "repos/$REPO" --jq '.permissions' 2>&1)
-          PERMS_RC=$?
-          echo "Token repo permissions rc=$PERMS_RC: $PERMS"
-          PENC=$(printf '%s' "$PERMS" | python3 -c 'import sys,urllib.parse; print(urllib.parse.quote(sys.stdin.read(), safe=""))')
-          echo "::notice title=Token repo permissions::$PENC"
-
-          VIEW_OUT=$(gh release view "$TAG" --repo "$REPO" 2>&1)
-          VIEW_RC=$?
-          echo "gh release view rc=$VIEW_RC"
-          echo "$VIEW_OUT"
-          if [ "$VIEW_RC" -ne 0 ]; then
-            CREATE_OUT=$(gh release create "$TAG" \
+          if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release create "$TAG" \
               --repo "$REPO" \
               --verify-tag \
               --title "寻址 v1.0.0" \
-              --notes-file /tmp/RELEASE_NOTES.md 2>&1)
-            CREATE_RC=$?
-            echo "gh release create rc=$CREATE_RC"
-            echo "$CREATE_OUT"
-            if [ "$CREATE_RC" -ne 0 ]; then
-              ENC=$(printf '%s' "$CREATE_OUT" | python3 -c 'import sys,urllib.parse; print(urllib.parse.quote(sys.stdin.read(), safe=""))')
-              echo "::error title=gh release create failed::$ENC"
-              exit 1
-            fi
+              --notes-file /tmp/RELEASE_NOTES.md
           fi
-
-          UPLOAD_OUT=$(gh release upload "$TAG" \
+          gh release upload "$TAG" \
             --repo "$REPO" \
             dist/xunzhi-v1.0.0.apk \
             dist/SHA256SUMS \
-            --clobber 2>&1)
-          UPLOAD_RC=$?
-          echo "gh release upload rc=$UPLOAD_RC"
-          echo "$UPLOAD_OUT"
-          if [ "$UPLOAD_RC" -ne 0 ]; then
-            ENC=$(printf '%s' "$UPLOAD_OUT" | python3 -c 'import sys,urllib.parse; print(urllib.parse.quote(sys.stdin.read(), safe=""))')
-            echo "::error title=gh release upload failed::$ENC"
-            exit 1
-          fi
+            --clobber
